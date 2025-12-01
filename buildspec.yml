@@ -1,0 +1,22 @@
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - echo Logging in to Amazon ECR...
+      - aws --version
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $ECR_REPO_URI
+  build:
+    commands:
+      - echo Build started on `date`
+      - docker build -t abraham-final-api .
+      - docker tag abraham-final-api:latest $ECR_REPO_URI:latest
+  post_build:
+    commands:
+      - echo Build completed on `date`
+      - docker push $ECR_REPO_URI:latest
+      - printf '[{"name":"app-container","imageUri":"%s"}]' $ECR_REPO_URI:latest > imagedefinitions.json
+
+artifacts:
+  files:
+    - imagedefinitions.json
